@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Warehouse | 26RP01940</title>
+<meta name="claude:search" content="Interactive prototype of a smart warehouse management system with role-based logins for administrator, warehouse manager and store keeper. Screens: login, dashboard, products, stock-in, stock-out with over-stock blocking, suppliers and locations, reports, users and audit log. Teal inventory dashboard similar to a stock control or WMS tool.">
+<style>
+:root{--pri:#0F766E;--prid:#0B4F4A;--lt:#CCFBF1;--bg:#F5F7FA;--card:#fff;--tx:#111827;--mu:#6B7280;--bd:#E5E7EB;--ok:#16A34A;--lo:#B45309;--cr:#DC2626;--ne:#EA580C;--inf:#0369A1;--hov:#F0FDFA;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1517;--card:#162023;--tx:#E6F0EF;--mu:#93A5A3;--bd:#263538;--lt:#12403C;--hov:#1A2B2D;--pri:#2DD4BF;--prid:#14B8A6;--lo:#FBBF24;--cr:#F87171;--ne:#FB923C;--ok:#4ADE80;--inf:#38BDF8;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select{font:inherit;color:inherit}
+.logo{display:inline-flex;align-items:center;gap:8px;background:var(--pri);color:#fff;border-radius:12px;padding:7px 12px;font-weight:700;letter-spacing:.4px}
+:root:is([data-theme="dark"]) .logo{color:#06201D}
+@media (prefers-color-scheme:dark){.logo{color:#06201D}}
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.lp{background:linear-gradient(160deg,var(--prid),var(--pri));color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:flex-end}
+.lp h1{font-size:34px;line-height:1.15;margin:0 0 12px;max-width:420px}.lp p{opacity:.9;max-width:380px}
+.rack{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin-bottom:36px}.rack i{height:46px;border-radius:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
+.rack i:nth-child(3n){background:rgba(245,158,11,.55)}
+.lf{display:flex;align-items:center;justify-content:center;padding:32px}
+.lc{width:100%;max-width:400px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:32px}
+.lc h2{margin:18px 0 4px;font-size:24px}
+label{display:block;font-weight:600;margin:14px 0 6px;font-size:13px}
+input,select{width:100%;height:40px;border:1px solid var(--bd);border-radius:8px;padding:0 12px;background:var(--card)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.btn{height:40px;border:0;border-radius:8px;padding:0 16px;background:var(--pri);color:#fff;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{color:#06201D}}
+.btn.o{background:transparent;border:1px solid var(--bd);color:var(--tx)}.btn.d{background:var(--cr);color:#fff}.btn.sm{height:32px;padding:0 12px;font-size:13px}.btn.w{width:100%;margin-top:18px}
+.err{color:var(--cr);font-size:13px;margin-top:10px;min-height:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.chip{border:1px solid var(--bd);background:var(--hov);border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+.chip:hover{border-color:var(--pri)}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--bd);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .logo{margin-bottom:14px}
+.nav{display:flex;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--mu);font-weight:500;border-left:3px solid transparent}
+.nav:hover{background:var(--hov)}.nav.on{background:var(--lt);color:var(--tx);border-left-color:var(--pri);font-weight:600}
+.me{margin-top:auto;border-top:1px solid var(--bd);padding-top:12px}
+.rb{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.r-admin{background:#EDE9FE;color:#5B21B6}.r-manager{background:var(--lt);color:var(--prid)}.r-keeper{background:#E0F2FE;color:#075985}
+@media (prefers-color-scheme:dark){.r-admin{background:#3B2A66;color:#DDD1FF}.r-manager{color:#99F6E4}.r-keeper{background:#103A52;color:#BAE6FD}}
+.main{padding:22px 28px;min-width:0}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:20px}.top h1{font-size:24px;margin:0;flex:1}
+.bell{position:relative;border:1px solid var(--bd);background:var(--card);border-radius:10px;width:40px;height:40px;cursor:pointer}
+.bell b{position:absolute;top:-5px;right:-5px;background:var(--cr);color:#fff;font-size:11px;border-radius:999px;padding:0 5px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:18px}
+.card h3{margin:0 0 12px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;cursor:pointer;text-align:left;border-left:4px solid var(--pri)}
+.kpi:hover{background:var(--hov)}.kpi small{color:var(--mu)}.kpi div{font-size:28px;font-weight:700}
+.g2{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mu);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--bd)}tbody tr:hover{background:var(--hov)}
+.st{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-ok{background:#DCFCE7;color:#166534}.s-lo{background:#FEF3C7;color:#92400E}.s-cr,.s-out{background:#FEE2E2;color:#991B1B}.s-ne{background:#FFEDD5;color:#9A3412}.s-in{background:#DCFCE7;color:#166534}.s-ot{background:#FEE2E2;color:#991B1B}.s-off{background:var(--bd);color:var(--mu)}
+@media (prefers-color-scheme:dark){.st{filter:none}.s-ok,.s-in{background:#12351F;color:#86EFAC}.s-lo{background:#3A2C0B;color:#FCD34D}.s-cr,.s-out,.s-ot{background:#3F1717;color:#FCA5A5}.s-ne{background:#3D2210;color:#FDBA74}}
+.bar{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;margin:9px 0}.bar span{height:14px;border-radius:7px;background:var(--pri);display:block}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.tools input{max-width:260px}.tools select{max-width:190px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.tab{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:7px 14px;cursor:pointer}.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media (prefers-color-scheme:dark){.tab.on{color:#06201D}}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:0 18px}.form .full{grid-column:1/-1}
+.sum{background:var(--hov);border:1px dashed var(--pri);border-radius:10px;padding:12px;margin-top:14px}
+.fefo{background:var(--hov);border-left:4px solid var(--ne);border-radius:8px;padding:10px 14px;margin-top:14px}
+.avail{display:inline-block;background:var(--lt);border-radius:999px;padding:3px 12px;font-weight:600;margin-top:6px}
+#mod{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+#mod.on{display:flex}.md{background:var(--card);border-radius:14px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto;border:1px solid var(--bd)}
+.md h3{margin:0 0 6px;font-size:18px}.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+#toast{position:fixed;right:20px;top:calc(20px + env(safe-area-inset-top,0px));background:var(--prid);color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:30;max-width:360px}
+.den{text-align:center;padding:70px 20px}.den .lk{font-size:56px}
+.note{color:var(--mu);font-size:12.5px}
+@media (max-width:980px){.login{grid-template-columns:1fr}.lp{display:none}.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.me{margin:0;border:0}.kpis{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="mod"></div><div id="toast"></div>
+<script>
+const CATS=["Spareparts","Washing powder","Soaps","Bassins","Delivery bottles"];
+const ACC={admin:{u:"admin",p:"Admin@123",n:"Grace Uwase",l:"Administrator"},manager:{u:"manager",p:"Manager@123",n:"Eric Mugisha",l:"Warehouse Manager"},keeper:{u:"keeper",p:"Keeper@123",n:"Aline Ingabire",l:"Store Keeper"}};
+const MENU={admin:[["dash","▦","Dashboard"],["products","▤","Products"],["reports","▥","Reports"],["users","☺","Users and roles"],["cats","❖","Categories"],["audit","⚑","Audit log"]],
+manager:[["dash","▦","Dashboard"],["products","▤","Products"],["stockin","⇩","Stock-in"],["stockout","⇧","Stock-out"],["partners","⌂","Suppliers and locations"],["reports","▥","Reports"]],
+keeper:[["dash","▦","Dashboard"],["products","▤","Products"],["stockin","⇩","Stock-in"],["stockout","⇧","Stock-out"],["reports","▥","Stock overview"]]};
+let U=null,PG="dash",TAB={r:"cur",p:"sup"},FL={q:"",c:"",s:""};
+const P=[{k:"SP-1001",n:"Brake pad set",c:"Spareparts",b:"A-01-02",q:42,r:20,e:"",a:1},{k:"SP-1002",n:"Oil filter",c:"Spareparts",b:"A-01-04",q:15,r:25,e:"",a:1},
+{k:"WP-2001",n:"Washing powder 5kg",c:"Washing powder",b:"B-02-01",q:18,r:30,e:"2027-01-20",a:1},{k:"WP-2002",n:"Washing powder 1kg",c:"Washing powder",b:"B-02-03",q:240,r:60,e:"2027-06-10",a:1},
+{k:"SO-3001",n:"Lemon soap bar",c:"Soaps",b:"B-03-04",q:6,r:40,e:"2027-01-05",a:1},{k:"BA-4001",n:"Plastic basin 20L",c:"Bassins",b:"C-01-01",q:55,r:20,e:"",a:1},
+{k:"BA-4002",n:"Plastic basin 10L",c:"Bassins",b:"C-01-02",q:80,r:25,e:"",a:1},{k:"DB-5001",n:"Delivery bottle 1L",c:"Delivery bottles",b:"C-02-03",q:0,r:50,e:"",a:1}];
+const SUP=[["Kigali Auto Parts Ltd","+250 788 100 200","sales@kap.rw","Kigali, Nyabugogo"],["CleanCo Rwanda","+250 788 300 400","orders@cleanco.rw","Kigali, Gikondo"],["PlastiPro","+250 788 500 600","info@plastipro.rw","Musanze"]];
+const LOC=[["A-01-02","Zone A, rack 1, shelf 2","Brake pad set"],["B-02-01","Zone B, rack 2, shelf 1","Washing powder 5kg"],["B-03-04","Zone B, rack 3, shelf 4","Lemon soap bar"],["C-01-01","Zone C, rack 1, shelf 1","Plastic basin 20L"],["C-02-03","Zone C, rack 2, shelf 3","Delivery bottle 1L"]];
+const USERS=[["Grace Uwase","admin","admin",1],["Eric Mugisha","manager","manager",1],["Aline Ingabire","keeper","keeper",1],["Patrick Habimana","phabimana","keeper",0]];
+const TX=[["2026-12-12","OUT","Plastic basin 20L",10,"Aline Ingabire"],["2026-12-12","IN","Washing powder 1kg",120,"Eric Mugisha"],["2026-12-11","OUT","Brake pad set",8,"Aline Ingabire"],["2026-12-11","IN","Lemon soap bar",50,"Aline Ingabire"],["2026-12-10","OUT","Oil filter",12,"Eric Mugisha"],["2026-12-10","IN","Delivery bottle 1L",200,"Eric Mugisha"]];
+const AUD=[["Aline Ingabire","STOCK_OUT","Plastic basin 20L x 10","2026-12-12 09:41"],["Eric Mugisha","STOCK_IN","Washing powder 1kg x 120","2026-12-12 08:15"],["Eric Mugisha","CREATE_PRODUCT","BA-4002 Plastic basin 10L","2026-12-11 15:02"],["Grace Uwase","CHANGE_ROLE","phabimana to Store Keeper","2026-12-11 10:30"],["Grace Uwase","LOGIN","admin signed in","2026-12-11 08:00"]];
+const $=id=>document.getElementById(id);
+const stt=p=>!p.a?["Inactive","off"]:p.q==0?["Out","out"]:p.q<=p.r/2?["Critical","cr"]:p.q<=p.r?["Low","lo"]:["Healthy","ok"];
+const chip=(t,c)=>`<span class="st s-${c}">${t}</span>`;
+const now=()=>"2026-12-13 "+new Date().toTimeString().slice(0,5);
+const can=pg=>pg==="dash"||MENU[U].some(m=>m[0]===pg);
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3200)}
+function modal(h){$("mod").innerHTML=`<div class="md">${h}</div>`;$("mod").classList.add("on")}
+function closeM(){$("mod").classList.remove("on")}
+function log(a,d){AUD.unshift([ACC[U].n,a,d,now()])}
+function go(pg){PG=can(pg)?pg:"denied";render()}
+function login(){const u=$("lu").value.trim(),p=$("lp").value;const r=Object.keys(ACC).find(k=>ACC[k].u===u&&ACC[k].p===p);
+ if(!r){$("le").textContent="Invalid username or password. Check the demo accounts below.";return}
+ U=r;PG="dash";log("LOGIN",ACC[r].u+" signed in");render()}
+function fill(r){$("lu").value=ACC[r].u;$("lp").value=ACC[r].p;$("le").textContent=""}
+function logout(){modal(`<h3>Sign out?</h3><p class="note">You will return to the login screen.</p><div class="acts"><button class="btn o" onclick="closeM()">Stay signed in</button><button class="btn" onclick="closeM();U=null;render()">Sign out</button></div>`)}
+function loginH(){return `<div class="login"><div class="lp"><div class="rack">${"<i></i>".repeat(12)}</div><h1>Know your stock. Every batch. Every bin.</h1><p>One place for products, receipts, dispatches, suppliers and storage locations.</p></div>
+<div class="lf"><div class="lc"><span class="logo">▣ 26RP01940</span><h2>Sign in</h2><div class="note">Smart Warehouse Management System</div>
+<label for="lu">Username</label><input id="lu" autocomplete="off"><label for="lp">Password</label><input id="lp" type="password" onkeydown="if(event.key==='Enter')login()">
+<div class="err" id="le"></div><button class="btn w" onclick="login()">Sign in</button>
+<label>Demo accounts (click to fill)</label><div class="chips"><span class="chip" onclick="fill('admin')">Administrator</span><span class="chip" onclick="fill('manager')">Warehouse Manager</span><span class="chip" onclick="fill('keeper')">Store Keeper</span></div></div></div></div>`}
+const TITLES={dash:"Dashboard",products:"Products",stockin:"Record stock-in",stockout:"Record stock-out",partners:"Suppliers and locations",reports:"Reports",users:"Users and roles",cats:"Categories",audit:"Audit log",denied:"Access denied"};
+function shell(){const a=ACC[U];
+ return `<div class="app"><aside class="side"><span class="logo">▣ 26RP01940</span>${MENU[U].map(m=>`<button class="nav ${PG===m[0]?"on":""}" onclick="go('${m[0]}')"><span>${m[1]}</span>${m[2]}</button>`).join("")}
+ <div class="me"><div><b>${a.n}</b></div><span class="rb r-${U}">${a.l}</span><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn o sm" onclick="go('__x')">Try restricted page</button><button class="btn o sm" onclick="logout()">Log out</button></div></div></aside>
+ <main class="main"><div class="top"><h1>${TITLES[PG]}</h1><span class="logo" title="Student ID">26RP01940</span><button class="bell" aria-label="Notifications" onclick="notes()">🔔<b>3</b></button></div>${PAGES[PG]()}</main></div>`}
+function notes(){modal(`<h3>Notifications</h3><p>⚠ Washing powder 5kg is below its reorder level (18 of 30).</p><p>⏳ Lemon soap bar batch B-2026-09 expires on 5 Jan 2027.</p><p>✔ 120 units of Washing powder 1kg were received today.</p><div class="acts"><button class="btn" onclick="closeM()">Close</button></div>`)}
+function render(){$("app").innerHTML=U?shell():loginH();closeM();if(U&&PG==="stockin")sum("in");if(U&&PG==="stockout")sum("out")}
+const tbl=(h,rows)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const txRows=n=>TX.slice(0,n).map(t=>[t[0],chip(t[1],t[1]=="IN"?"in":"ot"),t[2],t[3],t[4]]);
+function lowList(){return P.filter(p=>p.a&&p.q<=p.r)}
+const PAGES={
+dash(){const act=P.filter(p=>p.a),tot=act.reduce((s,p)=>s+p.q,0),low=lowList(),ne=P.filter(p=>p.e&&p.e<"2027-02-01").length;
+ const mx=Math.max(...CATS.map(c=>act.filter(p=>p.c===c).reduce((s,p)=>s+p.q,0)));
+ const act_btn={admin:`<button class="btn" onclick="go('users')">Add user</button> <button class="btn o" onclick="go('audit')">View audit log</button>`,manager:`<button class="btn" onclick="go('products');setTimeout(addP,50)">Add product</button> <button class="btn o" onclick="go('stockin')">Record stock-in</button> <button class="btn o" onclick="go('stockout')">Record stock-out</button>`,keeper:`<button class="btn" onclick="go('stockin')">Record stock-in</button> <button class="btn o" onclick="go('stockout')">Record stock-out</button>`}[U];
+ return `<p class="note" style="margin-top:-8px">Welcome back, ${ACC[U].n}. Today is 13 December 2026. Signed in as ${ACC[U].l}.</p><div style="margin-bottom:16px">${act_btn}</div>
+ <div class="kpis"><button class="kpi" onclick="go('products')"><small>Total products</small><div>${act.length}</div></button><button class="kpi" onclick="go('reports')"><small>Units in stock</small><div>${tot.toLocaleString()}</div></button><button class="kpi" style="border-left-color:var(--lo)" onclick="FL.s='low';go('products')"><small>Low-stock products</small><div style="color:var(--lo)">${low.length}</div></button><button class="kpi" style="border-left-color:var(--ne)" onclick="notes()"><small>Near-expiry batches</small><div style="color:var(--ne)">${ne}</div></button></div>
+ <div class="g2"><div class="card"><h3>Stock by category</h3>${CATS.map(c=>{const v=act.filter(p=>p.c===c).reduce((s,p)=>s+p.q,0);return `<div class="bar"><b>${c}</b><div><span style="width:${Math.max(3,v/mx*100)}%"></span></div><b>${v}</b></div>`}).join("")}</div>
+ <div class="card"><h3>Low-stock alerts</h3>${tbl(["Product","Qty","Reorder","Status",""],low.slice(0,5).map(p=>[p.n,p.q,p.r,chip(stt(p)[0],stt(p)[1]),U==="admin"?"":`<button class="btn sm" onclick="go('stockin')">Restock</button>`]))}</div></div>
+ <div class="card"><h3>Recent transactions</h3>${tbl(["Date","Type","Product","Qty","User"],txRows(6))}</div>`},
+products(){const mg=U==="manager",rows=P.filter(p=>(!FL.q||(p.n+p.k).toLowerCase().includes(FL.q.toLowerCase()))&&(!FL.c||p.c===FL.c)&&(!FL.s||(FL.s==="low"?p.a&&p.q<=p.r:stt(p)[0]===FL.s)));
+ return `<div class="tools"><input placeholder="Search name or SKU" value="${FL.q}" oninput="FL.q=this.value;render2()" id="fq"><select onchange="FL.c=this.value;render()"><option value="">All categories</option>${CATS.map(c=>`<option ${FL.c===c?"selected":""}>${c}</option>`).join("")}</select><select onchange="FL.s=this.value;render()"><option value="">All statuses</option><option value="low" ${FL.s==="low"?"selected":""}>Needs restock</option><option>Out</option><option>Healthy</option></select><span style="flex:1"></span>${mg?`<button class="btn" onclick="addP()">+ Add product</button>`:`<span class="note">View only for your role</span>`}</div>
+ <div class="card">${tbl(["SKU","Product","Category","Bin","Qty","Reorder","Status",""],rows.map(p=>[p.k,`<a href="#" onclick="det('${p.k}');return false" style="color:var(--pri);font-weight:600">${p.n}</a>`,p.c,p.b,p.q,p.r,chip(stt(p)[0],stt(p)[1]),mg?`<button class="btn o sm" onclick="tog('${p.k}')">${p.a?"Deactivate":"Activate"}</button>`:""]))}</div>`},
+stockin(){return `<div class="card"><div class="form"><div><label>Product</label><select id="pi" onchange="sum('in')">${P.filter(p=>p.a).map(p=>`<option value="${p.k}">${p.n}</option>`).join("")}</select></div><div><label>Supplier</label><select>${SUP.map(s=>`<option>${s[0]}</option>`).join("")}</select></div>
+ <div><label>Quantity received</label><input id="qi" type="number" min="1" oninput="sum('in')"></div><div><label>Batch number</label><input id="bi" value="B-2026-12"></div><div><label>Expiry date (optional)</label><input id="ei" type="date"></div><div><label>Received date</label><input type="date" value="2026-12-13"></div></div>
+ <div class="sum" id="sin"></div><div class="err" id="ein"></div><div class="acts"><button class="btn" onclick="doIn()">Save stock-in</button></div></div><div class="card"><h3>Recent receipts</h3>${tbl(["Date","Type","Product","Qty","User"],TX.filter(t=>t[1]=="IN").map(t=>[t[0],chip("IN","in"),t[2],t[3],t[4]]))}</div>`},
+stockout(){return `<div class="card"><div class="form"><div><label>Product</label><select id="po" onchange="sum('out')">${P.filter(p=>p.a).map(p=>`<option value="${p.k}">${p.n}</option>`).join("")}</select><div class="avail" id="av"></div></div><div><label>Quantity to dispatch</label><input id="qo" type="number" min="1" oninput="sum('out')"></div><div><label>Destination or customer</label><input id="do" value="Kigali Retail Shop"></div><div><label>Dispatch date</label><input type="date" value="2026-12-13"></div></div>
+ <div class="fefo" id="fe"></div><div class="sum" id="sout"></div><div class="err" id="eout"></div><div class="acts"><button class="btn" onclick="doOut()">Record dispatch</button></div></div><div class="card"><h3>Recent dispatches</h3>${tbl(["Date","Type","Product","Qty","User"],TX.filter(t=>t[1]=="OUT").map(t=>[t[0],chip("OUT","ot"),t[2],t[3],t[4]]))}</div>`},
+partners(){const s=TAB.p==="sup";return `<div class="tabs"><button class="tab ${s?"on":""}" onclick="TAB.p='sup';render()">Suppliers</button><button class="tab ${s?"":"on"}" onclick="TAB.p='loc';render()">Locations</button><span style="flex:1"></span><button class="btn" onclick="addS()">+ Add ${s?"supplier":"location"}</button></div>
+ <div class="card">${s?tbl(["Supplier","Phone","Email","Address"],SUP):tbl(["Bin code","Position","Products stored"],LOC)}</div>`},
+reports(){const t=TAB.r,tabs=U==="keeper"?[["cur","Current stock"],["low","Low stock"]]:[["cur","Current stock"],["in","Stock-in history"],["out","Stock-out history"],["low","Low stock"],["sum","Summary"]];
+ let body="";if(t==="cur")body=tbl(["SKU","Product","Category","Qty","Status"],P.filter(p=>p.a).map(p=>[p.k,p.n,p.c,p.q,chip(stt(p)[0],stt(p)[1])]));
+ else if(t==="in"||t==="out")body=tbl(["Date","Type","Product","Qty","User"],TX.filter(x=>x[1]===t.toUpperCase()).map(x=>[x[0],chip(x[1],x[1]=="IN"?"in":"ot"),x[2],x[3],x[4]]));
+ else if(t==="low")body=tbl(["Product","Qty","Reorder level","Status"],lowList().map(p=>[p.n,p.q,p.r,chip(stt(p)[0],stt(p)[1])]));
+ else body=`<div class="kpis"><div class="kpi"><small>Units received (6 days)</small><div>${TX.filter(x=>x[1]=="IN").reduce((s,x)=>s+x[3],0)}</div></div><div class="kpi"><small>Units dispatched</small><div>${TX.filter(x=>x[1]=="OUT").reduce((s,x)=>s+x[3],0)}</div></div><div class="kpi"><small>Products to restock</small><div>${lowList().length}</div></div><div class="kpi"><small>Active products</small><div>${P.filter(p=>p.a).length}</div></div></div>`;
+ return `<div class="tabs">${tabs.map(x=>`<button class="tab ${t===x[0]?"on":""}" onclick="TAB.r='${x[0]}';render()">${x[1]}</button>`).join("")}<span style="flex:1"></span>${U==="manager"?`<button class="btn o sm" onclick="toast('Export to PDF started')">Export PDF</button><button class="btn o sm" onclick="toast('Export to Excel started')">Export Excel</button>`:`<span class="note">${U==="admin"?"View only: exports are for the Warehouse Manager":"View only"}</span>`}</div><div class="card">${body}</div>`},
+users(){return `<div class="tools"><span style="flex:1"></span><button class="btn" onclick="addU()">+ Add user</button></div><div class="card">${tbl(["Name","Username","Role","Status",""],USERS.map((u,i)=>[u[0],u[1],`<span class="rb r-${u[2]}">${ACC[u[2]].l}</span>`,u[3]?chip("Active","ok"):chip("Inactive","off"),`<button class="btn o sm" onclick="USERS[${i}][3]^=1;log('USER_STATUS','${u[1]}');render()">${u[3]?"Deactivate":"Activate"}</button>`]))}</div>
+ <div class="card"><h3>What each role can do</h3>${tbl(["Role","Access"],[["Administrator","Users and roles, categories, audit log, view products and reports"],["Warehouse Manager","Products, suppliers, locations, stock-in, stock-out, reports with export"],["Store Keeper","Search products, record stock-in and stock-out, view stock overview"]])}</div>`},
+cats(){return `<div class="card">${tbl(["Category","Products","Units"],CATS.map(c=>[c,P.filter(p=>p.c===c).length,P.filter(p=>p.c===c).reduce((s,p)=>s+p.q,0)]))}<p class="note">Five fixed categories are managed by the Administrator.</p></div>`},
+audit(){return `<div class="card">${tbl(["User","Action","Details","Time"],AUD.slice(0,14))}<p class="note">Records cannot be edited or deleted. Corrections are made with reversing entries.</p></div>`},
+denied(){return `<div class="card den"><div class="lk">🔒</div><h2>You do not have permission to view this page</h2><p class="note">Your role is <b>${ACC[U].l}</b>. Ask an Administrator if you need access.</p><button class="btn" onclick="go('dash')">Back to dashboard</button></div>`}};
+function render2(){const v=$("fq").value;render();const f=$("fq");f.focus();f.setSelectionRange(v.length,v.length)}
+function det(k){const p=P.find(x=>x.k===k);modal(`<h3>${p.n}</h3><p class="note">${p.k} | ${p.c} | Bin ${p.b}</p><p>Quantity <b>${p.q}</b> | Reorder level <b>${p.r}</b> ${chip(stt(p)[0],stt(p)[1])}</p><h3 style="font-size:15px">Batches</h3>${tbl(["Batch","Expiry","Qty remaining"],[["B-2026-"+p.k.slice(-2),p.e||"No expiry",p.q]])}<div class="acts"><button class="btn" onclick="closeM()">Close</button></div>`)}
+function tog(k){const p=P.find(x=>x.k===k);p.a^=1;log(p.a?"ACTIVATE_PRODUCT":"DEACTIVATE_PRODUCT",p.k);toast(p.n+(p.a?" activated":" deactivated"));render()}
+function addP(){modal(`<h3>Add product</h3><div class="form"><div class="full"><label>Name</label><input id="an"></div><div><label>SKU</label><input id="ak"></div><div><label>Category</label><select id="ac">${CATS.map(c=>`<option>${c}</option>`).join("")}</select></div><div><label>Bin location</label><select id="ab">${LOC.map(l=>`<option>${l[0]}</option>`).join("")}</select></div><div><label>Reorder level</label><input id="ar" type="number" value="20"></div></div><div class="err" id="ae"></div><div class="acts"><button class="btn o" onclick="closeM()">Cancel</button><button class="btn" onclick="saveP()">Save product</button></div>`)}
+function saveP(){const n=$("an").value.trim(),k=$("ak").value.trim();if(!n||!k){$("ae").textContent="Enter a name and an SKU.";return}if(P.some(p=>p.k===k)){$("ae").textContent="This SKU already exists.";return}
+ P.unshift({k,n,c:$("ac").value,b:$("ab").value,q:0,r:+$("ar").value||0,e:"",a:1});log("CREATE_PRODUCT",k+" "+n);closeM();toast("Product saved: "+n);render()}
+function addS(){const s=TAB.p==="sup";modal(`<h3>Add ${s?"supplier":"location"}</h3><label>${s?"Supplier name":"Bin code (e.g. D-01-01)"}</label><input id="x1"><label>${s?"Phone":"Position"}</label><input id="x2"><div class="acts"><button class="btn o" onclick="closeM()">Cancel</button><button class="btn" onclick="const a=$('x1').value,b=$('x2').value;if(!a){return}(${s}?SUP:LOC).push(${s}?[a,b,'',''] :[a,b,'Not assigned']);log('CREATE_${s?"SUPPLIER":"LOCATION"}',a);closeM();toast('Saved: '+a);render()">Save</button></div>`)}
+function addU(){modal(`<h3>Add user</h3><label>Full name</label><input id="un"><label>Username</label><input id="uu"><label>Role</label><select id="ur"><option value="admin">Administrator</option><option value="manager">Warehouse Manager</option><option value="keeper" selected>Store Keeper</option></select><div class="acts"><button class="btn o" onclick="closeM()">Cancel</button><button class="btn" onclick="const n=$('un').value,u=$('uu').value;if(!n||!u)return;USERS.push([n,u,$('ur').value,1]);log('CREATE_USER',u);closeM();toast('User added: '+n);render()">Save user</button></div>`)}
+function sum(t){const p=P.find(x=>x.k===$(t==="in"?"pi":"po").value),q=+$(t==="in"?"qi":"qo").value||0;
+ if(t==="in")$("sin").innerHTML=`Current stock <b>${p.q}</b> &rarr; new stock <b>${p.q+q}</b>`;
+ else{$("av").textContent="Available: "+p.q+" units";$("fe").innerHTML=p.e?`First to expire: batch <b>B-2026-${p.k.slice(-2)}</b> (expires ${p.e}). Dispatch this batch first.`:`No expiry date on this product. Oldest batch <b>B-2026-${p.k.slice(-2)}</b> goes first.`;$("sout").innerHTML=`Current stock <b>${p.q}</b> &rarr; after dispatch <b>${p.q-q}</b>`}}
+function doIn(){const p=P.find(x=>x.k===$("pi").value),q=+$("qi").value;if(!(q>0)){$("ein").textContent="Quantity must be greater than zero.";return}
+ modal(`<h3>Confirm stock-in</h3><p>Add <b>${q}</b> units of <b>${p.n}</b>? New stock will be <b>${p.q+q}</b>.</p><div class="acts"><button class="btn o" onclick="closeM()">Cancel</button><button class="btn" onclick="okIn(${q})">Confirm</button></div>`)}
+function okIn(q){const p=P.find(x=>x.k===$("pi").value);p.q+=q;if($("ei").value)p.e=$("ei").value;TX.unshift(["2026-12-13","IN",p.n,q,ACC[U].n]);log("STOCK_IN",p.n+" x "+q);closeM();toast("Stock-in recorded. New balance: "+p.q);render()}
+function doOut(){const p=P.find(x=>x.k===$("po").value),q=+$("qo").value;if(!(q>0)){$("eout").textContent="Quantity must be greater than zero.";return}
+ if(q>p.q){$("eout").textContent="Insufficient stock: requested "+q+", available "+p.q+".";modal(`<h3 style="color:var(--cr)">Dispatch blocked</h3><p>Insufficient stock: requested <b>${q}</b>, available <b>${p.q}</b> for ${p.n}. Stock was not changed.</p><div class="acts"><button class="btn" onclick="closeM()">Adjust quantity</button></div>`);return}
+ p.q-=q;TX.unshift(["2026-12-13","OUT",p.n,q,ACC[U].n]);log("STOCK_OUT",p.n+" x "+q);toast("Dispatch recorded. New balance: "+p.q);render()}
+render();
+</script>
+</body>
+</html>
